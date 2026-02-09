@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NinoNails — Chat de citas</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    #creator-info {
+      transition: all 0.3s ease;
+      /* Estilo adicional para la imagen y el texto */
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Logo NinoNails con efecto -->
+  <div style="
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+  ">
+    <a href="https://instagram.com/ninonailsve" target="_blank" rel="noopener noreferrer">
+      <img src="assets/ninonails-logo.png" alt="NinoNails Logo" style="
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(211, 110, 229, 0.6);
+        filter: drop-shadow(0 0 20px rgba(211, 110, 229, 0.8)) drop-shadow(0 0 40px rgba(255, 209, 230, 0.5));
+        transition: transform 0.3s ease;
+      " onmouseover="this.style.transform='scale(1.1) rotate(5deg)'"
+        onmouseout="this.style.transform='scale(1) rotate(0deg)'" />
+    </a>
+  </div>
+
+  <style>
+    @keyframes floatLogo {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+  </style>
+
+  <div class="background-overlay"></div>
+
+  <header class="hero">
+    <h1>@ninonailsve</h1>
+    <p>💅 NAIL ARTIST 💅</p>
+    <p>✍️ MICROPIGMENTADORA ✍️</p>
+    <p>✨ Manicuras sutiles, limpias y elegantes ✨</p>
+    <p>💫 Amo cuidar y perfeccionar cada detalle 💫</p>
+    <p>📍 Gijón, Asturias</p>
+  </header>
+  <section class="gallery">
+    <h2>Galería de mis trabajos: Hecho con mucho Cariño💅🏽
+      <p>"Porfa antes de marcar tu cita has un click boton abajo tengo una mensaje para ti".</p>
+    </h2>
+    <div class="gallery-grid">
+      <div class="gallery-item">
+        <img src="assets/uñas8.jpg" alt="Diseño de uñas 1" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas7.heic" alt="Diseño de uñas 2" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas6.jpg" alt="Diseño de uñas 3" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas1.jpg" alt="Diseño de uñas 4" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas2.heic" alt="Diseño de uñas 5" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas9.heic" alt="Diseño de uñas 6" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas3.heic" alt="Diseño de uñas 7" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas10.heic" alt="Diseño de uñas 8" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas5.heic" alt="Diseño de uñas 9" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas11.jpg" alt="Diseño de uñas 10" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas4.heic" alt="Diseño de uñas 11" />
+      </div>
+      <div class="gallery-item">
+        <img src="assets/uñas12.heic" alt="Diseño de uñas 12" />
+      </div>
+    </div>
+
+
+    <!-- Botón para abrir el video -->
+    <div style="text-align:center; margin-top:2rem;">
+      <button id="video-toggle" class="video-btn">
+        ✨ Ver Mensajes Especiales para Ti💖 ✨
+      </button>
+    </div>
+
+    <!-- Sección de video (oculta inicialmente) -->
+    <div id="video-section" class="video-container" hidden>
+      <div class="video-wrapper">
+        <button id="video-close" class="video-close" aria-label="Cerrar video">✕</button>
+        <h3 style="color:#ffd1e6; text-align:center; margin-bottom:1rem;">💅 Autoestima y confianza renovadas 💅</h3>
+        <video controls preload="metadata">
+          <source src="assets/Marketing-NinoNailsVe ‐.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Botón flotante para abrir el chat -->
+  <button id="nn-chat-toggle" aria-controls="nn-chatbox" aria-expanded="false" aria-label="Abrir chat de NinoNails">
+    💬 Chatea con NinoNails
+  </button>
+
+  <!-- Chatbox accesible -->
+  <section id="nn-chatbox" role="dialog" aria-modal="false" aria-label="Chat de NinoNails" hidden>
+    <header class="nn-chat-header">
+      <div class="nn-brand">
+        <span class="nn-logo" aria-hidden="true">💅</span>
+        <div>
+          <h2 class="nn-title">NinoNails</h2>
+          <p class="nn-subtitle">Agendador en WhatsApp</p>
+        </div>
+      </div>
+      <button id="nn-chat-close" aria-label="Cerrar chat">✕</button>
+    </header>
+
+    <main class="nn-chat-main" role="log" aria-live="polite" aria-relevant="additions text">
+      <!-- Mensajes se insertan dinámicamente -->
+    </main>
+
+    <div class="nn-quick-actions" aria-label="Acciones rápidas">
+      <button class="nn-qa" data-intent="servicios">Servicios y precios</button>
+      <button class="nn-qa" data-intent="disponibilidad">Disponibilidad</button>
+      <button class="nn-qa" data-intent="agendar">Agendar cita</button>
+      <button class="nn-qa" data-intent="recordatorio">Recordatorio</button>
+    </div>
+
+    <form id="nn-chat-form" aria-label="Enviar mensaje del chat">
+      <label for="nn-input" class="sr-only">Escribe tu mensaje</label>
+      <input id="nn-input" type="text" placeholder="Escribe tu mensaje… (ej: Quiero una manicura el martes)"
+        autocomplete="off" />
+      <button type="submit" aria-label="Enviar">➤</button>
+    </form>
+  </section>
+
+  <!-- Footer: sitio creado por Marcus De Araujo (MarvinDev) para @ninonailsve -->
+  <footer aria-label="Pie de página" id="footer-creator" style="
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: #dcbebe;
+  color: #1b1818;
+  padding: 5px 7px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+">
+    <div style="
+  color: #080808;
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  ">
+      <!-- Aviso y derechos -->
+      <div style="font-size:12px; opacity:0.8; line-height:1;">
+        <h3 style="margin: 0; font-weight: normal;">👨‍💻 Hecho por Marcus De Araujo (MarvinDev) - Clic aquí para
+          conocerme</h3>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal del Creador -->
+  <div id="creator-modal" style="
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 10001;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease;
+">
+    <div style="
+    background: linear-gradient(135deg, #1b1818 0%, #2d2625 100%);
+    border: 2px solid #d36ee5;
+    border-radius: 15px;
+    max-width: 700px;
+    width: 90%;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(211, 110, 229, 0.3);
+    display: flex;
+    gap: 30px;
+    align-items: flex-start;
+    animation: slideUp 0.3s ease;
+  ">
+      <img src="assets/marcus-dev.png" alt="Marcus De Araujo" style="
+      width: 150px;
+      height: 200px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 2px solid #d36ee5;
+      flex-shrink: 0;
+    " />
+      <div style="
+      color: #ffd1e6;
+      flex: 1;
+      max-height: 400px;
+      overflow-y: auto;
+    ">
+        <h2 style="color: #d36ee5; margin-top: 0; margin-bottom: 15px; font-size: 1.5rem;">
+          👋 Hola, soy MarvinDev
+        </h2>
+        <p style="line-height: 1.6; margin: 10px 0; font-size: 0.95rem;">
+          Mi nombre es <strong>Marcus De Araujo</strong>, tengo 44 años, casado con Fernanda Da Silva, soy padre de
+          Fernandiño. Soy programador Jr FullStack, pero me encanta más la parte visual de Frontend.
+        </p>
+        <p style="line-height: 1.6; margin: 10px 0; font-size: 0.95rem;">
+          No tenía idea de programación, pero por motivos de salud, no podía hacer esfuerzo en trabajos y venía buscando
+          alguna formación para trabajar desde casa. Aquellos que me conocen saben lo guerrero que soy, siempre
+          trabajador, humilde y dedicado en todo lo que hago.
+        </p>
+        <p style="line-height: 1.6; margin: 10px 0; font-size: 0.95rem;">
+          Gracias por la vida de mi amigo <strong style="color: #7ece3b;">Luisfer</strong>, que en un momento de
+          tristeza, angustia, dolores e incomodidades por mi salud, un día me preguntó: <em>"Amigo, ¿por qué no intentas
+            estudiar en mi área?"</em> Esto me generó una alegría, pues Dios habló conmigo a través de él.
+        </p>
+        <p style="line-height: 1.6; margin: 10px 0; font-size: 0.95rem;">
+          Pues bien, hoy aquí estoy haciendo cosas que nunca imaginé, feliz, dedicado y aprendiendo cada día más en esta
+          área que de verdad estoy encantado.
+        </p>
+        <p style="line-height: 1.6; margin: 10px 0; font-size: 0.95rem; color: #7ece3b; font-weight: bold;">
+          No es fácil, pero para Dios nada es imposible. ✨
+        </p>
+        <button id="close-creator-modal" style="
+        margin-top: 15px;
+        padding: 10px 20px;
+        background: #d36ee5;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+      " onmouseover="this.style.background='#b954c7'" onmouseout="this.style.background='#d36ee5'">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    #creator-modal {
+      animation: fadeIn 0.3s ease;
+    }
+
+    #creator-modal>div {
+      animation: slideUp 0.3s ease;
+    }
+  </style>
+
+  <script>
+    // Modal del Creador
+    const footerCreator = document.getElementById('footer-creator');
+    const creatorModal = document.getElementById('creator-modal');
+    const closeCreatorBtn = document.getElementById('close-creator-modal');
+
+    // Abrir modal al hacer clic en el footer
+    footerCreator.addEventListener('click', function () {
+      creatorModal.style.display = 'flex';
+    });
+
+    // Cerrar modal al hacer clic en el botón
+    closeCreatorBtn.addEventListener('click', function () {
+      creatorModal.style.display = 'none';
+    });
+
+    // Cerrar modal al hacer clic fuera
+    creatorModal.addEventListener('click', function (event) {
+      if (event.target === creatorModal) {
+        creatorModal.style.display = 'none';
+      }
+    });
+  </script>
+
+  <!-- Botón de acceso Admin (oculto) -->
+  <button id="admin-access-btn" style="
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  padding: 8px 12px;
+  background: rgba(211, 110, 229, 0.055);
+  border: 1px solid rgba(209, 101, 228, 0.377);
+  border-radius: 8px;
+  color: #1b1a1b;
+  cursor: pointer;
+  font-size: 0.8rem;
+  opacity: 0.3;
+  transition: opacity 0.3s;
+  z-index: 999;
+" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.3'" onclick="accessAdmin()">
+    🔐 Admin
+  </button>
+
+  <!-- Modal de acceso Admin -->
+  <div id="admin-modal" style="
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  z-index: 10000;
+  align-items: center;
+  justify-content: center;
+">
+    <div style="
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  ">
+      <h3 style="color: #764ba2; margin-bottom: 20px; text-align: center;">🔐 Acceso Administrador</h3>
+      <p style="color: #666; margin-bottom: 15px; text-align: center;">Introduce la contraseña para acceder al panel</p>
+      <input type="password" id="admin-password" placeholder="Contraseña" style="
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 15px;
+    " onkeypress="if(event.key==='Enter') checkAdminPassword()">
+      <div style="display: flex; gap: 10px; justify-content: flex-end;">
+        <button onclick="closeAdminModal()" style="
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #e5e7eb;
+        color: #666;
+      ">Cancelar</button>
+        <button onclick="checkAdminPassword()" style="
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #d36ee5;
+        color: white;
+        font-weight: 500;
+      ">Acceder</button>
+      </div>
+      <p style="color: #999; font-size: 0.85rem; margin-top: 15px; text-align: center;">
+        💡 Contraseña por defecto: <strong>ninonails2025</strong>
+      </p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Funciones de acceso admin
+    function accessAdmin() {
+      document.getElementById('admin-modal').style.display = 'flex';
+      document.getElementById('admin-password').focus();
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal').style.display = 'none';
+      document.getElementById('admin-password').value = '';
+    }
+
+    function checkAdminPassword() {
+      const password = document.getElementById('admin-password').value;
+      // Contraseña por defecto (cambiar por una más segura en producción)
+      if (password === 'ninonails2025') {
+        window.location.href = 'admin.html';
+      } else {
+        alert('❌ Contraseña incorrecta');
+        document.getElementById('admin-password').value = '';
+        document.getElementById('admin-password').focus();
+      }
+    }
+
+    // Cerrar modal al hacer clic fuera
+    document.getElementById('admin-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'admin-modal') closeAdminModal();
+    });
+  </script>
+</body>
+
+</html>
