@@ -7,11 +7,15 @@ const NN_CONFIG = {
   WORK_HOURS: { start: 10, end: 19 }, // 10:00–19:00
   SLOT_MINUTES: 30, // Duración de slot
   SERVICES: [
-    { id: "manicura-basica", name: "Manicura básica", durationMin: 45, priceEUR: 18 },
-    { id: "manicura-gel",    name: "Manicura en gel", durationMin: 60, priceEUR: 28 },
-    { id: "semipermanente",  name: "Esmaltado semipermanente", durationMin: 50, priceEUR: 24 },
-    { id: "retirada-gel",    name: "Retirada de gel", durationMin: 30, priceEUR: 10 },
-    { id: "pedicura",        name: "Pedicura completa", durationMin: 60, priceEUR: 32 },
+    { id: "manicura-hombres", name: "Manicura hombres", durationMin: 30, priceEUR: 15 },
+    { id: "manicura-semi", name: "Manicura con esmaltado semipermanente", durationMin: 50, priceEUR: 25 },
+    { id: "manicura-refuerzo-s", name: "Manicura con refuerzo y esmaltado (Talla S)", durationMin: 60, priceEUR: 35 },
+    { id: "manicura-refuerzo-m", name: "Manicura con refuerzo y esmaltado (Talla M)", durationMin: 60, priceEUR: 35 },
+    { id: "manicura-refuerzo-l", name: "Manicura con refuerzo y esmaltado (Talla L)", durationMin: 70, priceEUR: 40 },
+    { id: "pedicura-semi", name: "Pedicura con esmaltado semipermanente", durationMin: 60, priceEUR: 30 },
+    { id: "acrilico", name: "Sistema de acrílico", durationMin: 90, priceEUR: 45 },
+    { id: "gel-dual", name: "Sistema de gel (dual form)", durationMin: 90, priceEUR: 45 },
+    { id: "polygel", name: "Sistema de polygel", durationMin: 80, priceEUR: 40 },
   ],
 };
 
