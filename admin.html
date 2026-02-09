@@ -477,6 +477,35 @@
       </div>
     </div>
 
+    <!-- Reportes por Período -->
+    <div class="chart-container">
+      <h3>📈 Reportes de Movimiento por Período</h3>
+      <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px;">
+        <div style="flex: 1; min-width: 200px;">
+          <label style="display: block; margin-bottom: 8px; color: #764ba2; font-weight: 600;">📅 Período:</label>
+          <select id="period-filter" style="padding: 10px 15px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 1rem; width: 100%;" onchange="toggleCustomDates()">
+            <option value="today">📆 Hoy</option>
+            <option value="week">📗 Esta Semana</option>
+            <option value="month">📕 Este Mes</option>
+            <option value="custom">🔧 Período Personalizado</option>
+          </select>
+        </div>
+        <div id="custom-dates" style="display: none; flex: 1; min-width: 200px;">
+          <label style="display: block; margin-bottom: 8px; color: #764ba2; font-weight: 600;">Desde:</label>
+          <input type="date" id="report-start-date" style="width: 100%; padding: 10px 15px; border: 2px solid #e5e7eb; border-radius: 8px; margin-bottom: 10px;">
+          <label style="display: block; margin-bottom: 8px; color: #764ba2; font-weight: 600;">Hasta:</label>
+          <input type="date" id="report-end-date" style="width: 100%; padding: 10px 15px; border: 2px solid #e5e7eb; border-radius: 8px;">
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" onclick="generatePeriodReport()">📊 Generar Reporte</button>
+          <button class="btn btn-secondary" onclick="exportPeriodReportCSV()">💾 Descargar CSV</button>
+        </div>
+      </div>
+      <div id="period-report" style="background: rgba(211,110,229,0.1); padding: 15px; border-radius: 10px; display: none;">
+        <!-- Generado dinámicamente -->
+      </div>
+    </div>
+
     <!-- Filtros -->
     <div class="filters">
       <h3>🔍 Filtros y Búsqueda</h3>
@@ -817,6 +846,159 @@
 
     // Aplicar filtros en tiempo real
     document.getElementById('search-input').addEventListener('input', applyFilters);
+
+    // ========== FUNCIONES DE REPORTES POR PERÍODO ==========
+
+    // Mostrar/ocultar fechas personalizadas
+    function toggleCustomDates() {
+      const period = document.getElementById('period-filter').value;
+      document.getElementById('custom-dates').style.display = period === 'custom' ? 'block' : 'none';
+    }
+
+    // Obtener rango de fechas según período
+    function getDateRange(period) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      
+      let start, end = new Date(today);
+      
+      switch(period) {
+        case 'today':
+          start = new Date(today);
+          break;
+        case 'week':
+          start = new Date(today);
+          start.setDate(today.getDate() - today.getDay());
+          break;
+        case 'month':
+          start = new Date(today.getFullYear(), today.getMonth(), 1);
+          break;
+        case 'custom':
+          const startStr = document.getElementById('report-start-date').value;
+          const endStr = document.getElementById('report-end-date').value;
+          start = startStr ? new Date(startStr) : today;
+          end = endStr ? new Date(endStr) : today;
+          break;
+        default:
+          start = new Date(today);
+      }
+      
+      return { start: formatDateISO(start), end: formatDateISO(end) };
+    }
+
+    // Formatear fecha a ISO
+    function formatDateISO(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    // Generar reporte por período
+    function generatePeriodReport() {
+      const period = document.getElementById('period-filter').value;
+      const range = getDateRange(period);
+      
+      const filtered = bookings.filter(b => {
+        return b.dateISO >= range.start && b.dateISO <= range.end;
+      });
+
+      if (filtered.length === 0) {
+        document.getElementById('period-report').innerHTML = '<p style="text-align:center;color:#999;">No hay citas en este período</p>';
+        document.getElementById('period-report').style.display = 'block';
+        return;
+      }
+
+      const totalCitas = filtered.length;
+      const totalIngresos = filtered.reduce((sum, b) => sum + (b.priceEUR || 0), 0);
+      const totalMinutos = filtered.reduce((sum, b) => sum + (b.durationMin || 0), 0);
+      const clientesUnicos = new Set(filtered.map(b => b.phone)).size;
+
+      const serviceCounts = {};
+      filtered.forEach(b => {
+        const service = b.serviceName || 'Sin especificar';
+        serviceCounts[service] = (serviceCounts[service] || 0) + 1;
+      });
+
+      const serviciosMasPopulares = Object.entries(serviceCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, count]) => `<li>${name}: ${count} cita(s)</li>`)
+        .join('');
+
+      const reportHTML = `
+        <h4 style="color: #764ba2; margin-bottom: 15px; margin-top: 0;">📊 Resumen del Período: ${range.start} a ${range.end}</h4>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px;">
+          <div style="background: white; padding: 12px; border-radius: 8px; border-left: 4px solid #d36ee5;">
+            <div style="color: #999; font-size: 0.9rem;">Citas</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: #d36ee5;">${totalCitas}</div>
+          </div>
+          <div style="background: white; padding: 12px; border-radius: 8px; border-left: 4px solid #764ba2;">
+            <div style="color: #999; font-size: 0.9rem;">Ingresos</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: #764ba2;">€${totalIngresos}</div>
+          </div>
+          <div style="background: white; padding: 12px; border-radius: 8px; border-left: 4px solid #667eea;">
+            <div style="color: #999; font-size: 0.9rem;">Tiempo (h)</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: #667eea;">${(totalMinutos / 60).toFixed(1)}</div>
+          </div>
+          <div style="background: white; padding: 12px; border-radius: 8px; border-left: 4px solid #16a34a;">
+            <div style="color: #999; font-size: 0.9rem;">Clientes</div>
+            <div style="font-size: 1.8rem; font-weight: bold; color: #16a34a;">${clientesUnicos}</div>
+          </div>
+        </div>
+        <details style="background: white; padding: 12px; border-radius: 8px; cursor: pointer;">
+          <summary style="font-weight: 600; color: #764ba2; margin-bottom: 10px;">Servicios más solicitados</summary>
+          <ul style="margin: 10px 0 0 20px; color: #666;">
+            ${serviciosMasPopulares}
+          </ul>
+        </details>
+      `;
+
+      document.getElementById('period-report').innerHTML = reportHTML;
+      document.getElementById('period-report').style.display = 'block';
+    }
+
+    // Exportar reporte a CSV
+    function exportPeriodReportCSV() {
+      const period = document.getElementById('period-filter').value;
+      const range = getDateRange(period);
+      
+      const filtered = bookings.filter(b => {
+        return b.dateISO >= range.start && b.dateISO <= range.end;
+      });
+
+      if (filtered.length === 0) {
+        alert('❌ No hay citas para exportar en este período');
+        return;
+      }
+
+      const headers = ['Fecha', 'Hora', 'Cliente', 'Teléfono', 'Servicio', 'Duración (min)', 'Precio (€)'];
+      const rows = filtered.map(b => [
+        b.dateISO,
+        b.time,
+        b.name,
+        b.phone,
+        b.serviceName,
+        b.durationMin,
+        b.priceEUR
+      ]);
+
+      // Agregar resumen
+      const totalIngresos = filtered.reduce((sum, b) => sum + (b.priceEUR || 0), 0);
+      const totalMinutos = filtered.reduce((sum, b) => sum + (b.durationMin || 0), 0);
+      
+      let csv = headers.join(',') + '\n';
+      rows.forEach(row => {
+        csv += row.join(',') + '\n';
+      });
+      csv += '\n';
+      csv += `RESUMEN,Total Citas:,${filtered.length}\n`;
+      csv += `RESUMEN,Total Ingresos:,€${totalIngresos}\n`;
+      csv += `RESUMEN,Total Tiempo:,${(totalMinutos / 60).toFixed(1)}h\n`;
+
+      const filename = `ninonails-reporte-${range.start}-a-${range.end}.csv`;
+      downloadFile(csv, filename, 'text/csv');
+      showNotification('✅ Reporte descargado correctamente');
+    }
 
     // Cargar datos al iniciar
     window.addEventListener('DOMContentLoaded', loadData);
